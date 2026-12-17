@@ -54,11 +54,8 @@ def place(canvas, window, top):
 
 SHOTS = [
     ("scan.png", "Hold a QR code up to your Mac's camera",
-     "Frame it in the square. QRMacBrowser opens the link in your default browser."),
-    ("scan.png", "Opens links in the browser you already use",
-     "Safari, Chrome, Firefox, Arc or any other. Change your default and it follows."),
-    ("text.png", "Anything else is shown, never launched",
-     "Only http and https links open. Other codes appear in the window."),
+     ["Frame it in the square. QRMacBrowser opens the link in your default browser,",
+      "whether that's Safari, Chrome, Firefox, Arc or any other."]),
 ]
 
 n = 0
@@ -71,8 +68,10 @@ for name, title, sub in SHOTS:
     canvas = background().convert("RGBA")
     d = ImageDraw.Draw(canvas)
     d.text((W / 2, 230), title, font=font(116, True), fill=(255, 255, 255), anchor="mm")
-    d.text((W / 2, 370), sub, font=font(54), fill=(255, 226, 230), anchor="mm")
-    place(canvas, Image.open(path).convert("RGBA"), 470)
+    lines = sub if isinstance(sub, list) else [sub]
+    for i, line in enumerate(lines):
+        d.text((W / 2, 370 + i * 76), line, font=font(54), fill=(255, 226, 230), anchor="mm")
+    place(canvas, Image.open(path).convert("RGBA"), 370 + 76 * len(lines) + 70)
     out = os.path.join(OUT, "qrmacbrowser-%d.png" % n)
     canvas.convert("RGB").save(out)
     print("wrote", out)
