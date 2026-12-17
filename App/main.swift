@@ -1,4 +1,4 @@
-// QRBrowser 1.0.0
+// QRMacBrowser 1.0.0
 // Menu-bar app: reads a handheld QR code with the Mac camera and opens web links in the default browser.
 // The preview is mirrored, like a mirror, and everything outside the dashed framing square is blurred.
 // Trigger: menu-bar icon > Scan QR Code, or the global hotkey Control-Option-B.
@@ -17,7 +17,7 @@ final class Scanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, NSW
     private var panel: ScanPanel?
     private var session: AVCaptureSession?
     private var label: NSTextField?
-    private let queue = DispatchQueue(label: "QRBrowser.scan")
+    private let queue = DispatchQueue(label: "QRMacBrowser.scan")
     private var handled = false
     private var lastFrame = Date.distantPast
 
@@ -42,7 +42,7 @@ final class Scanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, NSW
     private func denied() {
         NSApp.activate(ignoringOtherApps: true)
         let a = NSAlert()
-        a.messageText = "Camera access is off for QRBrowser"
+        a.messageText = "Camera access is off for QRMacBrowser"
         a.informativeText = "Turn it on in System Settings > Privacy & Security > Camera."
         a.addButton(withTitle: "Open Settings")
         a.addButton(withTitle: "Cancel")
@@ -73,7 +73,7 @@ final class Scanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, NSW
         let p = ScanPanel(contentRect: NSRect(x: 0, y: 0, width: 480, height: 380),
                           styleMask: [.titled, .closable, .utilityWindow],
                           backing: .buffered, defer: false)
-        p.title = "QRBrowser: hold a QR code up to the camera"
+        p.title = "QRMacBrowser: hold a QR code up to the camera"
         p.level = .floating
         p.isReleasedWhenClosed = false
         p.delegate = self
@@ -177,15 +177,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "qrcode.viewfinder", accessibilityDescription: "QRBrowser")
+        item.button?.image = NSImage(systemSymbolName: "qrcode.viewfinder", accessibilityDescription: "QRMacBrowser")
         let m = NSMenu()
         let scan = NSMenuItem(title: "Scan QR Code", action: #selector(scanNow), keyEquivalent: "b")
         scan.keyEquivalentModifierMask = [.control, .option]
         scan.target = self
         m.addItem(scan)
         m.addItem(.separator())
-        m.addItem(NSMenuItem(title: "Quit QRBrowser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
-        item.button?.toolTip = "QRBrowser - scan a QR code on your Mac"
+        m.addItem(NSMenuItem(title: "Quit QRMacBrowser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
+        item.button?.toolTip = "QRMacBrowser - scan a QR code on your Mac"
         item.menu = m
 
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))

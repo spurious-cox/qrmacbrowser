@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.timmccoy.QRBrowser</string>
-<key>CFBundleName</key><string>QRBrowser</string>
-<key>CFBundleDisplayName</key><string>QRBrowser</string>
-<key>CFBundleExecutable</key><string>QRBrowser</string>
+<key>CFBundleIdentifier</key><string>com.timmccoy.QRMacBrowser</string>
+<key>CFBundleName</key><string>QRMacBrowser</string>
+<key>CFBundleDisplayName</key><string>QRMacBrowser</string>
+<key>CFBundleExecutable</key><string>QRMacBrowser</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>1.0.0</string>
 <key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>LSUIElement</key><true/>
-<key>NSCameraUsageDescription</key><string>QRBrowser uses the camera to read a QR code and open its web link in your default browser.</string>
+<key>NSCameraUsageDescription</key><string>QRMacBrowser uses the camera to read a QR code and open its web link in your default browser.</string>
 </dict></plist>

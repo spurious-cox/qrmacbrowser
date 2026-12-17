@@ -1,6 +1,6 @@
-# XcodeGen spec for the Mac App Store build of QRBrowser (sandboxed).
+# XcodeGen spec for the Mac App Store build of QRMacBrowser (sandboxed).
 # Regenerate the Xcode project after editing this file: xcodegen generate
-name: QRBrowser
+name: QRMacBrowser
 options:
   bundleIdPrefix: com.timmccoy
   deploymentTarget:
@@ -15,7 +15,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
 
 targets:
-  QRBrowser:
+  QRMacBrowser:
     type: application
     platform: macOS
     sources:
@@ -23,23 +23,23 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: QRBrowser
+        CFBundleDisplayName: QRMacBrowser
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSUIElement: true
         LSApplicationCategoryType: public.app-category.utilities
         ITSAppUsesNonExemptEncryption: false
-        NSCameraUsageDescription: QRBrowser uses the camera to read a QR code and open its web link in your default browser.
+        NSCameraUsageDescription: QRMacBrowser uses the camera to read a QR code and open its web link in your default browser.
         NSHumanReadableCopyright: Copyright © 2026 Tim McCoy.
     entitlements:
-      path: App/QRBrowser.entitlements
+      path: App/QRMacBrowser.entitlements
       properties:
         com.apple.security.app-sandbox: true
         com.apple.security.device.camera: true
     settings:
       base:
-        PRODUCT_NAME: QRBrowser
-        PRODUCT_BUNDLE_IDENTIFIER: com.timmccoy.QRBrowser
+        PRODUCT_NAME: QRMacBrowser
+        PRODUCT_BUNDLE_IDENTIFIER: com.timmccoy.QRMacBrowser
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: false
         ENABLE_HARDENED_RUNTIME: true

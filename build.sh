@@ -2,10 +2,10 @@
 set -e
 # Usage: ./build.sh [--install]   (ad-hoc signed; set SIGN_ID to a signing identity to use it)
 cd "${0:A:h}"
-APP=build/QRBrowser.app
+APP=build/QRMacBrowser.app
 SIGN_ID="${SIGN_ID:--}"
 rm -rf build && mkdir -p $APP/Contents/MacOS
-swiftc -O -swift-version 5 -target arm64-apple-macos13.0 App/main.swift -o $APP/Contents/MacOS/QRBrowser
+swiftc -O -swift-version 5 -target arm64-apple-macos13.0 App/main.swift -o $APP/Contents/MacOS/QRMacBrowser
 cp Info.plist $APP/Contents/Info.plist
 # App icon: the PNG sizes in the asset catalog become AppIcon.icns for this swiftc build.
 ICONSET=build/AppIcon.iconset
@@ -22,12 +22,12 @@ cp $A/icon_512.png  $ICONSET/icon_256x256@2x.png
 cp $A/icon_512.png  $ICONSET/icon_512x512.png
 cp $A/icon_1024.png $ICONSET/icon_512x512@2x.png
 iconutil -c icns $ICONSET -o $APP/Contents/Resources/AppIcon.icns
-codesign --force --options runtime --entitlements App/QRBrowser.entitlements \
+codesign --force --options runtime --entitlements App/QRMacBrowser.entitlements \
   --sign "$SIGN_ID" $APP
 codesign --verify --strict $APP && echo "built $APP"
 if [[ "$1" == "--install" ]]; then
-  pkill -x QRBrowser || true
-  rm -rf /Applications/QRBrowser.app
-  cp -R $APP /Applications/QRBrowser.app
-  echo "installed /Applications/QRBrowser.app"
+  pkill -x QRMacBrowser || true
+  rm -rf /Applications/QRMacBrowser.app
+  cp -R $APP /Applications/QRMacBrowser.app
+  echo "installed /Applications/QRMacBrowser.app"
 fi

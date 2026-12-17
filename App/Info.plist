@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>QRBrowser</string>
+	<string>QRMacBrowser</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,7 +27,7 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>QRBrowser uses the camera to read a QR code and open its web link in your default browser.</string>
+	<string>QRMacBrowser uses the camera to read a QR code and open its web link in your default browser.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Tim McCoy.</string>
 </dict>

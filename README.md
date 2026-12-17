@@ -1,10 +1,10 @@
-# QRBrowser 1.0.0
+# QRMacBrowser 1.0.0
 
 Hold a QR code up to your Mac's camera and open its web link in your default browser.
 
-QRBrowser is QRSafari's sibling: the same scanner, but links open in whichever browser macOS has set as the default (Safari, Chrome, Firefox, Arc and so on), not always in Safari.
+QRMacBrowser is QRSafari's sibling: the same scanner, but links open in whichever browser macOS has set as the default (Safari, Chrome, Firefox, Arc and so on), not always in Safari.
 
-QRBrowser lives in the menu bar. Click its icon and choose **Scan QR Code**,
+QRMacBrowser lives in the menu bar. Click its icon and choose **Scan QR Code**,
 or press the hotkey:
 
     ⌃⌥B        scan a QR code
@@ -23,14 +23,14 @@ build.
 
 ## Build
 
-    ./build.sh              build QRBrowser.app into build/
+    ./build.sh              build QRMacBrowser.app into build/
     ./build.sh --install    build and copy it to /Applications
 
 The app is signed ad hoc. To use a signing identity, set `SIGN_ID` first.
 
 ## Privacy
 
-QRBrowser collects nothing. See PRIVACY.md.
+QRMacBrowser collects nothing. See PRIVACY.md.
 
 ## License
 
