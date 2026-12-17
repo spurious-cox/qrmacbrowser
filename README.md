@@ -2,7 +2,7 @@
 
 Hold a QR code up to your Mac's camera and open its web link in your default browser.
 
-QRMacBrowser is QRSafari's sibling: the same scanner, but links open in whichever browser macOS has set as the default (Safari, Chrome, Firefox, Arc and so on), not always in Safari.
+This was QRSafari, but why limit it to Safari? Links now open in whichever browser macOS has set as the default (Safari, Chrome, Firefox, Arc and so on).
 
 QRMacBrowser lives in the menu bar. Click its icon and choose **Scan QR Code**,
 or press the hotkey:
@@ -31,6 +31,10 @@ The app is signed ad hoc. To use a signing identity, set `SIGN_ID` first.
 ## Privacy
 
 QRMacBrowser collects nothing. See PRIVACY.md.
+
+## Issues
+
+Problems or suggestions: https://github.com/spurious-cox/qrmacbrowser/issues
 
 ## License
 
