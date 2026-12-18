@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Archive QRMacBrowser for the Mac App Store and upload it to App Store Connect — v1.0.0
+# Archive QRMacBrowser for the Mac App Store and upload it to App Store Connect — v1.1.0
 #
 #   ./upload-mas.sh              archive, export, validate, then upload
 #   ./upload-mas.sh --validate   archive, export and validate only

@@ -4,14 +4,14 @@ name: QRMacBrowser
 options:
   bundleIdPrefix: com.timmccoy
   deploymentTarget:
-    macOS: "13.0"
+    macOS: "14.0"
 
 settings:
   base:
     DEVELOPMENT_TEAM: RUDN8D7ZN9
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.1.0"
+    CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
 
 targets:
@@ -30,6 +30,7 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: QRMacBrowser uses the camera to read a QR code and open its web link in your default browser.
+        NSScreenCaptureUsageDescription: QRMacBrowser reads QR codes that are showing on your screen and opens their web links in your default browser.
         NSHumanReadableCopyright: Copyright © 2026 Tim McCoy.
     entitlements:
       path: App/QRMacBrowser.entitlements
