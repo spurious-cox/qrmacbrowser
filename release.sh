@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Notarize QRMacBrowser.app and wrap it in a distributable disk image — v1.0.0
+# Notarize QRMacBrowser.app and wrap it in a distributable disk image — v1.1.0
 #
 #   ./release.sh    builds, signs with a Developer ID, notarizes and staples the app,
 #                   then makes, signs, notarizes and staples build/QRMacBrowser-<version>.dmg
@@ -40,17 +40,9 @@ rm -rf build/dmg "$DMG"
 mkdir -p build/dmg
 cp -R "$APP" build/dmg/
 ln -s /Applications build/dmg/Applications
-# hdiutil sometimes answers "Resource busy" on a folder written seconds earlier; it
-# clears on its own, so retry rather than abandon an app that is already notarized.
-for attempt in 1 2 3 4 5; do
-    if hdiutil create -volname "QRMacBrowser" -srcfolder build/dmg -ov -format UDZO "$DMG" >/dev/null 2>build/hdiutil.err; then
-        break
-    fi
-    echo "    hdiutil attempt $attempt failed: $(tr -d '\n' < build/hdiutil.err)"
-    [[ $attempt == 5 ]] && { echo "error: could not build the disk image" >&2; exit 1; }
-    sleep 5
-done
-rm -rf build/dmg build/hdiutil.err
+diskutil image create from build/dmg "$DMG" --volumeName "QRMacBrowser" --format UDZO >/dev/null \
+    || { echo "error: could not build the disk image" >&2; exit 1; }
+rm -rf build/dmg
 
 echo "==> signing and notarizing the disk image"
 codesign --force --timestamp --sign "$SIGN_ID" "$DMG"
