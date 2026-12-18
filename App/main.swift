@@ -1,12 +1,23 @@
-// QRMacBrowser 1.0.0
-// Menu-bar app: reads a handheld QR code with the Mac camera and opens web links in the default browser.
+// QRMacBrowser 1.1.0
+// Menu-bar app: reads a QR code with the Mac camera, or from anywhere on the screen, and opens web links in the default browser.
+// Source toggle: menu-bar icon > Read From > Camera or Screen. Screen needs Screen Recording permission, which macOS applies after a relaunch.
+// If no code is on screen, the alert offers Wait: it rescans every second, on every display, for up to two minutes.
 // The preview is mirrored, like a mirror, and everything outside the dashed framing square is blurred.
 // Trigger: menu-bar icon > Scan QR Code, or the global hotkey Control-Option-B.
 
 import Cocoa
 import AVFoundation
 import Vision
+import ScreenCaptureKit
 import Carbon.HIToolbox
+
+enum Source: String {
+    case camera, screen
+    static var current: Source {
+        get { Source(rawValue: UserDefaults.standard.string(forKey: "source") ?? "") ?? .camera }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: "source") }
+    }
+}
 
 final class ScanPanel: NSPanel {
     override var canBecomeKey: Bool { true }
@@ -20,8 +31,13 @@ final class Scanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, NSW
     private let queue = DispatchQueue(label: "QRMacBrowser.scan")
     private var handled = false
     private var lastFrame = Date.distantPast
+    private var screenBusy = false
+    private var waitTimer: Timer?
+    private var waitUntil = Date.distantPast
+    var onWaitingChanged: ((Bool) -> Void)?
 
     func show() {
+        if Source.current == .screen { scanScreen(); return }
         if let p = panel {
             p.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)
@@ -146,12 +162,161 @@ final class Scanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, NSW
         }
     }
 
+    private func webURL(_ text: String) -> URL? {
+        guard let url = URL(string: text), let scheme = url.scheme?.lowercased(),
+              scheme == "http" || scheme == "https", let host = url.host, !host.isEmpty else { return nil }
+        return url
+    }
+
+    // MARK: Screen source
+
+    private func scanScreen() {
+        stopWaiting()
+        guard !screenBusy else { return }
+        screenBusy = true
+        Task {
+            do {
+                let found = try await readScreen()
+                await MainActor.run { self.screenBusy = false; self.handleScreen(found) }
+            } catch {
+                await MainActor.run { self.screenBusy = false; self.screenDenied() }
+            }
+        }
+    }
+
+    /// Screen Recording is off. The first time, only the macOS permission prompt appears; after that
+    /// an alert explains where to turn it on and offers a relaunch, because a new grant applies only to a fresh launch.
+    private func screenDenied() {
+        if !UserDefaults.standard.bool(forKey: "screenAsked") {
+            UserDefaults.standard.set(true, forKey: "screenAsked")
+            CGRequestScreenCaptureAccess()
+            return
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = "Screen Recording is off for QRMacBrowser"
+        a.informativeText = "Turn it on in System Settings > Privacy & Security > Screen & System Audio Recording. macOS applies the change only after QRMacBrowser restarts, so then choose Quit and Reopen."
+        a.addButton(withTitle: "Open Settings")
+        a.addButton(withTitle: "Quit and Reopen")
+        a.addButton(withTitle: "Cancel")
+        switch a.runModal() {
+        case .alertFirstButtonReturn:
+            if let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+                NSWorkspace.shared.open(u)
+            }
+        case .alertSecondButtonReturn:
+            relaunch()
+        default:
+            break
+        }
+    }
+
+    private func relaunch() {
+        let cfg = NSWorkspace.OpenConfiguration()
+        cfg.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: cfg) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+    }
+
+    private func readScreen() async throws -> [String] {
+        let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+        var found: [String] = []
+        for d in content.displays {
+            let cfg = SCStreamConfiguration()
+            cfg.width = d.width * 2
+            cfg.height = d.height * 2
+            guard let shot = try? await SCScreenshotManager.captureImage(
+                contentFilter: SCContentFilter(display: d, excludingWindows: []), configuration: cfg) else { continue }
+            let req = VNDetectBarcodesRequest()
+            req.symbologies = [.qr]
+            try? VNImageRequestHandler(cgImage: shot).perform([req])
+            found += req.results?.compactMap { $0.payloadStringValue } ?? []
+        }
+        return found
+    }
+
+    private func handleScreen(_ found: [String]) {
+        let texts = found.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        if let url = texts.lazy.compactMap({ self.webURL($0) }).first {
+            NSSound(named: "Pop")?.play()
+            openInBrowser(url)
+        } else if let text = texts.first {
+            NSSound(named: "Basso")?.play()
+            alert("QR code is not a web link", text)
+        } else {
+            NSSound(named: "Basso")?.play()
+            offerWait()
+        }
+    }
+
+    // MARK: Waiting for a code
+
+    private func offerWait() {
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = "No QR code found on screen"
+        a.informativeText = "Make the whole code visible, or choose Wait and QRMacBrowser keeps scanning every display until one appears (up to two minutes)."
+        a.addButton(withTitle: "Wait")
+        a.addButton(withTitle: "OK")
+        if a.runModal() == .alertFirstButtonReturn { startWaiting() }
+    }
+
+    private func startWaiting() {
+        waitUntil = Date().addingTimeInterval(120)
+        waitTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.waitTick() }
+        onWaitingChanged?(true)
+    }
+
+    func stopWaiting() {
+        guard waitTimer != nil else { return }
+        waitTimer?.invalidate()
+        waitTimer = nil
+        onWaitingChanged?(false)
+    }
+
+    private func waitTick() {
+        guard waitTimer != nil, !screenBusy else { return }
+        if Date() > waitUntil {
+            stopWaiting()
+            NSSound(named: "Basso")?.play()
+            return
+        }
+        screenBusy = true
+        Task {
+            do {
+                let found = try await readScreen()
+                await MainActor.run {
+                    self.screenBusy = false
+                    if self.waitTimer != nil, !found.isEmpty {
+                        self.stopWaiting()
+                        self.handleScreen(found)
+                    }
+                }
+            } catch {
+                await MainActor.run { self.screenBusy = false; self.stopWaiting(); self.screenDenied() }
+            }
+        }
+    }
+
+    private func alert(_ title: String, _ info: String, settings: String? = nil) {
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = title
+        a.informativeText = info
+        if settings != nil { a.addButton(withTitle: "Open Settings") }
+        a.addButton(withTitle: settings == nil ? "OK" : "Cancel")
+        if a.runModal() == .alertFirstButtonReturn, let s = settings,
+           let u = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(s)") {
+            NSWorkspace.shared.open(u)
+        }
+    }
+
     private func handle(_ raw: String) {
         guard !handled, panel != nil else { return }
         handled = true
         let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let url = URL(string: text), let scheme = url.scheme?.lowercased(),
-           scheme == "http" || scheme == "https", let host = url.host, !host.isEmpty {
+        if let url = webURL(text) {
             NSSound(named: "Pop")?.play()
             openInBrowser(url)
             panel?.close()
@@ -174,6 +339,8 @@ var hotKeyRef: EventHotKeyRef?
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var item: NSStatusItem!
+    var sourceItems: [NSMenuItem] = []
+    var stopItem: NSMenuItem!
 
     func applicationDidFinishLaunching(_ n: Notification) {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -183,10 +350,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         scan.keyEquivalentModifierMask = [.control, .option]
         scan.target = self
         m.addItem(scan)
+        stopItem = NSMenuItem(title: "Stop Waiting for QR Code", action: #selector(stopWaiting), keyEquivalent: "")
+        stopItem.target = self
+        stopItem.isHidden = true
+        m.addItem(stopItem)
+        m.addItem(.separator())
+        let header = NSMenuItem(title: "Read From", action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        m.addItem(header)
+        for (title, src) in [("Camera", Source.camera), ("Screen", Source.screen)] {
+            let it = NSMenuItem(title: title, action: #selector(setSource(_:)), keyEquivalent: "")
+            it.target = self
+            it.representedObject = src.rawValue
+            it.indentationLevel = 1
+            sourceItems.append(it)
+            m.addItem(it)
+        }
+        refreshSourceChecks()
         m.addItem(.separator())
         m.addItem(NSMenuItem(title: "Quit QRMacBrowser", action: #selector(NSApplication.terminate(_:)), keyEquivalent: ""))
         item.button?.toolTip = "QRMacBrowser - scan a QR code on your Mac"
         item.menu = m
+
+        scanner.onWaitingChanged = { [weak self] waiting in
+            self?.stopItem.isHidden = !waiting
+            self?.item.button?.image = NSImage(systemSymbolName: waiting ? "hourglass" : "qrcode.viewfinder", accessibilityDescription: "QRMacBrowser")
+        }
 
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, _, _ in
@@ -199,6 +388,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc func scanNow() { scanner.show() }
+    @objc func stopWaiting() { scanner.stopWaiting() }
+
+    @objc func setSource(_ sender: NSMenuItem) {
+        if let raw = sender.representedObject as? String, let s = Source(rawValue: raw) { Source.current = s }
+        refreshSourceChecks()
+    }
+
+    private func refreshSourceChecks() {
+        for it in sourceItems { it.state = (it.representedObject as? String) == Source.current.rawValue ? .on : .off }
+    }
 }
 
 let app = NSApplication.shared

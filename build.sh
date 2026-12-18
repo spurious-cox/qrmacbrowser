@@ -5,7 +5,7 @@ cd "${0:A:h}"
 APP=build/QRMacBrowser.app
 SIGN_ID="${SIGN_ID:--}"
 rm -rf build && mkdir -p $APP/Contents/MacOS
-swiftc -O -swift-version 5 -target arm64-apple-macos13.0 App/main.swift -o $APP/Contents/MacOS/QRMacBrowser
+swiftc -O -swift-version 5 -target arm64-apple-macos14.0 App/main.swift -o $APP/Contents/MacOS/QRMacBrowser
 cp Info.plist $APP/Contents/Info.plist
 # App icon: the PNG sizes in the asset catalog become AppIcon.icns for this swiftc build.
 ICONSET=build/AppIcon.iconset
