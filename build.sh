@@ -1,9 +1,9 @@
 #!/bin/zsh
 set -e
-# Usage: ./build.sh [--install]   (ad-hoc signed; set SIGN_ID to a signing identity to use it)
+# Usage: ./build.sh [--install]   (signed with the Developer ID by default; SIGN_ID=- gives an ad-hoc build)
 cd "${0:A:h}"
 APP=build/QRMacBrowser.app
-SIGN_ID="${SIGN_ID:--}"
+SIGN_ID="${SIGN_ID:-4208ABA3EC12F24C1F09C7BB624EFF68B44259DB}"
 rm -rf build && mkdir -p $APP/Contents/MacOS
 swiftc -O -swift-version 5 -target arm64-apple-macos14.0 App/main.swift -o $APP/Contents/MacOS/QRMacBrowser
 cp Info.plist $APP/Contents/Info.plist
