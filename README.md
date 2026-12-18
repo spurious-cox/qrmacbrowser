@@ -1,4 +1,4 @@
-# QRMacBrowser 1.1.0
+# QRMacBrowser 1.1.1
 
 Read a QR code with your Mac's camera, or from anywhere on your screen, and open its web link in your default browser.
 
@@ -10,7 +10,7 @@ or press the hotkey:
     ⌃⌥B        scan a QR code
 
 A small camera window opens. The preview is mirrored, like a mirror, so the card is easy to line up, and everything outside the dashed square is blurred. When it reads a QR code containing a web
-address (http or https), your default browser opens that page and the window closes. If
+address (http or https), your default browser opens that page, the address is copied to the clipboard, and the window closes. If
 the code holds anything else, such as plain text, the text is shown in the
 window and nothing is opened. Press Esc to close the window.
 

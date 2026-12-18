@@ -1,5 +1,6 @@
-// QRMacBrowser 1.1.0
+// QRMacBrowser 1.1.1
 // Menu-bar app: reads a QR code with the Mac camera, or from anywhere on the screen, and opens web links in the default browser.
+// The scanned web address is also copied to the clipboard.
 // Source toggle: menu-bar icon > Read From > Camera or Screen. Screen needs Screen Recording permission, which macOS applies after a relaunch.
 // If no code is on screen, the alert offers Wait: it rescans every second, on every display, for up to two minutes.
 // The preview is mirrored, like a mirror, and everything outside the dashed framing square is blurred.
@@ -328,8 +329,10 @@ final class Scanner: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, NSW
         }
     }
 
-    /// Opens the link in whichever browser macOS has set as the default.
+    /// Copies the address to the clipboard, then opens it in whichever browser macOS has set as the default.
     private func openInBrowser(_ url: URL) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(url.absoluteString, forType: .string)
         NSWorkspace.shared.open(url)
     }
 }
