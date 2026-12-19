@@ -28,7 +28,7 @@ build.
     ./build.sh              build QRMacBrowser.app into build/
     ./build.sh --install    build and copy it to /Applications
 
-The app is signed ad hoc. To use a signing identity, set `SIGN_ID` first.
+The app is signed with a Developer ID by default. Set `SIGN_ID=-` for an ad-hoc build.
 
 ## Privacy
 
